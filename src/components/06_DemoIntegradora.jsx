@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ResumenKPIs from './ResumenKPIs.jsx';
 
 // ============================================================================
@@ -63,11 +63,34 @@ function TarjetaExpediente({ alumno, seleccionado, onSeleccionar }) {
   );
 }
 
+// Ticket 10: clave de persistencia en localStorage
+const CLAVE_STORAGE = 'm10-2-expedientes';
+
+// Carga inicial segura: si no hay datos o están corruptos, usamos los iniciales
+function cargarExpedientes() {
+  try {
+    const guardado = localStorage.getItem(CLAVE_STORAGE);
+    if (!guardado) return EXPEDIENTES_INICIALES;
+    const datos = JSON.parse(guardado);
+    const valido =
+      Array.isArray(datos) &&
+      datos.every(
+        (a) => a && typeof a.id === 'number' && typeof a.nombre === 'string' &&
+          typeof a.nota === 'number' && Array.isArray(a.modulos)
+      );
+    return valido ? datos : EXPEDIENTES_INICIALES;
+  } catch {
+    return EXPEDIENTES_INICIALES;
+  }
+}
+
 const FORMULARIO_VACIO = { nombre: '', nota: '', modulos: '' };
 
 export default function DemoIntegradora() {
   // Ticket 08: el array constante pasa a ser un estado gestionado con useState
-  const [expedientes, setExpedientes] = useState(EXPEDIENTES_INICIALES);
+  // Ticket 10: inicialización perezosa leyendo de localStorage (solo en el primer render)
+  const [expedientes, setExpedientes] = useState(cargarExpedientes);
+  const omitirGuardado = useRef(false);
   const [formulario, setFormulario] = useState(FORMULARIO_VACIO);
   const [errorFormulario, setErrorFormulario] = useState('');
   const [soloAprobados, setSoloAprobados] = useState(false);
@@ -75,6 +98,27 @@ export default function DemoIntegradora() {
   // Ticket 07: buscador por nombre y criterio de ordenación
   const [busqueda, setBusqueda] = useState('');
   const [orden, setOrden] = useState('nota-desc');
+
+  // Ticket 10: guardado automático cada vez que cambia la lista de expedientes
+  useEffect(() => {
+    if (omitirGuardado.current) {
+      // Tras "Restablecer" no volvemos a escribir la clave que acabamos de borrar
+      omitirGuardado.current = false;
+      return;
+    }
+    try {
+      localStorage.setItem(CLAVE_STORAGE, JSON.stringify(expedientes));
+    } catch {
+      // Almacenamiento no disponible (modo privado, cuota llena...): la app sigue funcionando
+    }
+  }, [expedientes]);
+
+  const restablecerDatos = () => {
+    localStorage.removeItem(CLAVE_STORAGE);
+    omitirGuardado.current = true;
+    setExpedientes([...EXPEDIENTES_INICIALES]); // nueva referencia: garantiza que el efecto se ejecute
+    setSeleccionado(null);
+  };
 
   const termino = busqueda.trim().toLowerCase();
   const criterio = ORDENACIONES.find((o) => o.id === orden);
@@ -138,6 +182,11 @@ export default function DemoIntegradora() {
             onClick={() => setSoloAprobados((prev) => !prev)}
           >
             {soloAprobados ? 'Mostrar todos los alumnos' : 'Filtrar solo aprobados (>= 5)'}
+          </button>
+
+          {/* Ticket 10: vuelve a los 3 expedientes originales */}
+          <button type="button" className="btn btn-danger" onClick={restablecerDatos}>
+            Restablecer datos iniciales
           </button>
 
           {seleccionado && (
