@@ -47,8 +47,14 @@ export default function RenderizadoCondicional() {
         <button type="button" className="btn" onClick={() => setNotificaciones((n) => n + 1)}>
           +1 Notificación ({notificaciones})
         </button>
-        <button type="button" className="btn btn-danger" onClick={() => setNotificaciones(0)}>
-          Poner a 0
+        {/* Ticket 04: deshabilitado cuando no hay avisos pendientes */}
+        <button
+          type="button"
+          className="btn btn-danger"
+          onClick={() => setNotificaciones(0)}
+          disabled={notificaciones === 0}
+        >
+          Marcar todas como leídas
         </button>
       </div>
 
@@ -74,10 +80,11 @@ export default function RenderizadoCondicional() {
           </p>
 
           <p>
-            <strong>Incorrecto</strong> (<code className="code-inline">notificaciones &amp;&amp; ...</code>):{' '}
-            {/* BUG INTENCIONADO CON FINES DIDÁCTICOS: cuando vale 0, pinta "0" */}
+            <strong>Antes incorrecto, ya corregido</strong> (<code className="code-inline">!!notificaciones &amp;&amp; ...</code>):{' '}
+            {/* Ticket 04: BUG CORREGIDO. Antes era `notificaciones && ...` y pintaba un "0" suelto.
+                Con la doble negación convertimos el número a booleano: 0 -> false (React no pinta nada). */}
             <span style={{ color: 'var(--fail-text)', fontWeight: 'bold' }}>
-              {notificaciones && <span>Tienes {notificaciones} avisos</span>}
+              {!!notificaciones && <span>Tienes {notificaciones} avisos</span>}
             </span>
           </p>
 
@@ -87,6 +94,13 @@ export default function RenderizadoCondicional() {
               {notificaciones > 0 && <span>Tienes {notificaciones} avisos</span>}
             </span>
           </p>
+
+          {/* Ticket 04: estado vacío informativo cuando no hay notificaciones */}
+          {notificaciones === 0 && (
+            <p className="badge badge-ok" style={{ marginTop: '0.75rem' }}>
+              Estás al día. No tienes notificaciones pendientes
+            </p>
+          )}
         </div>
       </div>
 
