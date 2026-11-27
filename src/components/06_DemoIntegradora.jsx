@@ -11,7 +11,8 @@ import { useState } from 'react';
 // - Comunicación mediante props y composición de componentes
 // ============================================================================
 
-const EXPEDIENTES = [
+// Datos iniciales: a partir del Ticket 08 son el valor inicial del estado `expedientes`
+const EXPEDIENTES_INICIALES = [
   { id: 101, nombre: 'Lucía Serrano', nota: 8.7, modulos: ['DI', 'PSP', 'AD'] },
   { id: 102, nombre: 'Marcos Vega', nota: 4.3, modulos: ['DI', 'SGE'] },
   { id: 103, nombre: 'Sofía Navarro', nota: 9.5, modulos: ['DI', 'PSP', 'AD', 'PMDM'] }
@@ -61,7 +62,13 @@ function TarjetaExpediente({ alumno, seleccionado, onSeleccionar }) {
   );
 }
 
+const FORMULARIO_VACIO = { nombre: '', nota: '', modulos: '' };
+
 export default function DemoIntegradora() {
+  // Ticket 08: el array constante pasa a ser un estado gestionado con useState
+  const [expedientes, setExpedientes] = useState(EXPEDIENTES_INICIALES);
+  const [formulario, setFormulario] = useState(FORMULARIO_VACIO);
+  const [errorFormulario, setErrorFormulario] = useState('');
   const [soloAprobados, setSoloAprobados] = useState(false);
   const [seleccionado, setSeleccionado] = useState(null);
   // Ticket 07: buscador por nombre y criterio de ordenación
@@ -72,10 +79,48 @@ export default function DemoIntegradora() {
   const criterio = ORDENACIONES.find((o) => o.id === orden);
 
   // Filtros combinables (solo aprobados + texto) y ordenación sobre una copia
-  const listaFiltrada = EXPEDIENTES
+  const listaFiltrada = expedientes
     .filter((a) => !soloAprobados || a.nota >= 5)
     .filter((a) => a.nombre.toLowerCase().includes(termino))
     .sort(criterio.comparar);
+
+  // Ticket 08: formulario controlado (un único manejador para todos los campos)
+  const cambiarCampo = (e) => {
+    const { name, value } = e.target;
+    setFormulario((prev) => ({ ...prev, [name]: value }));
+    if (errorFormulario) setErrorFormulario('');
+  };
+
+  const darDeAlta = (e) => {
+    e.preventDefault();
+    const nombre = formulario.nombre.trim();
+    const nota = Number(formulario.nota);
+
+    if (!nombre) {
+      setErrorFormulario('El nombre completo es obligatorio.');
+      return;
+    }
+    if (formulario.nota === '' || Number.isNaN(nota) || nota < 0 || nota > 10) {
+      setErrorFormulario('La nota debe ser un número entre 0 y 10.');
+      return;
+    }
+
+    const modulos = [
+      ...new Set(
+        formulario.modulos
+          .split(',')
+          .map((m) => m.trim().toUpperCase())
+          .filter(Boolean)
+      )
+    ];
+
+    // id único: el mayor id existente + 1
+    const nuevoId = expedientes.reduce((max, a) => Math.max(max, a.id), 100) + 1;
+
+    setExpedientes((prev) => [...prev, { id: nuevoId, nombre, nota, modulos }]);
+    setFormulario(FORMULARIO_VACIO);
+    setErrorFormulario('');
+  };
 
   return (
     <>
@@ -147,6 +192,64 @@ export default function DemoIntegradora() {
             />
           ))}
         </div>
+
+        {/* Ticket 08: alta dinámica de nuevos expedientes */}
+        <form className="box" onSubmit={darDeAlta} style={{ marginTop: '1.25rem' }} noValidate>
+          <h3 style={{ marginTop: 0 }}>Alta de nuevo expediente</h3>
+          <div className="grid-2">
+            <div>
+              <label htmlFor="alta-nombre">Nombre completo *</label>
+              <input
+                id="alta-nombre"
+                name="nombre"
+                type="text"
+                className="input"
+                placeholder="Ej.: Elena Martínez"
+                value={formulario.nombre}
+                onChange={cambiarCampo}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="alta-nota">Nota (0 - 10) *</label>
+              <input
+                id="alta-nota"
+                name="nota"
+                type="number"
+                className="input"
+                min={0}
+                max={10}
+                step={0.1}
+                placeholder="Ej.: 7.5"
+                value={formulario.nota}
+                onChange={cambiarCampo}
+                required
+              />
+            </div>
+          </div>
+          <label htmlFor="alta-modulos" style={{ display: 'block', marginTop: '0.75rem' }}>
+            Módulos (separados por comas)
+          </label>
+          <input
+            id="alta-modulos"
+            name="modulos"
+            type="text"
+            className="input"
+            placeholder="Ej.: DI, PSP, AD"
+            value={formulario.modulos}
+            onChange={cambiarCampo}
+          />
+
+          {errorFormulario && (
+            <p role="alert" style={{ color: 'var(--fail-text)', fontWeight: 600, marginTop: '0.6rem' }}>
+              {errorFormulario}
+            </p>
+          )}
+
+          <div className="btn-row">
+            <button type="submit" className="btn">Dar de alta expediente</button>
+          </div>
+        </form>
 
         <p className="file-hint">
           Archivo para mostrar en VS Code: <code className="code-inline">src/components/06_DemoIntegradora.jsx</code>
