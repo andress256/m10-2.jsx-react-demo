@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 // ============================================================================
 // [CLAVE EXPOSICIÓN 1] REGLAS SINTÁCTICAS FUNDAMENTALES DE JSX
 // ----------------------------------------------------------------------------
@@ -19,6 +21,12 @@ function EtiquetaInfo({ texto }) {
 }
 
 export default function SintaxisYFragmentos() {
+  // Ticket 02: input controlado -> el valor vive en el estado de React
+  const [nombreAlumno, setNombreAlumno] = useState('');
+  const nombreLimpio = nombreAlumno.trim();
+  const esInvalido = nombreLimpio.length > 0 && nombreLimpio.length < 3;
+  const esValido = nombreLimpio.length >= 3;
+
   // Este bloque demuestra el uso de Fragment (<>...</>):
   // Si inspeccionas el DOM en el navegador (F12), verás que el Fragment
   // NO crea ningún <div> extra envolviendo las tarjetas.
@@ -44,8 +52,24 @@ export default function SintaxisYFragmentos() {
               type="text"
               className="input"
               placeholder="Ej.: Elena Martínez"
-              readOnly={false}
+              value={nombreAlumno}
+              onChange={(e) => setNombreAlumno(e.target.value)}
+              aria-invalid={esInvalido}
+              aria-describedby="campo-alumno-feedback"
             />
+            {/* Ticket 02: validación reactiva en tiempo real */}
+            <div id="campo-alumno-feedback" style={{ marginTop: '0.5rem', minHeight: '1.5rem' }}>
+              {esInvalido && (
+                <p role="alert" style={{ color: 'var(--red)', fontWeight: 600, fontSize: '0.9rem' }}>
+                  El nombre debe tener al menos 3 caracteres.
+                </p>
+              )}
+              {esValido && (
+                <p style={{ color: 'var(--green)', fontWeight: 600, fontSize: '0.9rem' }}>
+                  Bienvenido/a al portal, {nombreLimpio}
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="box box-warn">
