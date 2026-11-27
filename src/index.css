@@ -1,4 +1,5 @@
-:root {
+:root,
+.tema-oscuro {
   --bg: #0f172a;
   --surface: #1e293b;
   --surface-alt: #0b1220;
@@ -11,6 +12,43 @@
   --amber: #f59e0b;
   --red: #ef4444;
   --purple: #a78bfa;
+  --text-soft: #cbd5e1;
+  --heading: #e2e8f0;
+  --input-bg: #0f172a;
+  --code-bg: #0f172a;
+  --code-text: #7dd3fc;
+  --header-bg: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  --btn-secondary: #334155;
+  --ok-text: #34d399;
+  --fail-text: #f87171;
+}
+
+/* Ticket 01: paleta del modo claro (se activa con la clase .tema-claro en el contenedor principal) */
+.tema-claro {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --muted: #475569;
+  --primary: #0369a1;
+  --primary-dark: #0284c7;
+  --text-soft: #334155;
+  --heading: #1e293b;
+  --input-bg: #ffffff;
+  --code-bg: #e2e8f0;
+  --code-text: #075985;
+  --header-bg: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+  --btn-secondary: #475569;
+  --ok-text: #047857;
+  --fail-text: #b91c1c;
+}
+
+.app {
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 * {
@@ -34,7 +72,7 @@ body {
 }
 
 .header {
-  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  background: var(--header-bg);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 1.4rem 1.8rem;
@@ -112,7 +150,7 @@ body {
 
 .card h3 {
   font-size: 1.02rem;
-  color: #e2e8f0;
+  color: var(--heading);
   margin: 1rem 0 0.4rem;
 }
 
@@ -148,8 +186,8 @@ body {
 }
 
 .code-inline {
-  background: #0f172a;
-  color: #7dd3fc;
+  background: var(--code-bg);
+  color: var(--code-text);
   padding: 0.15rem 0.45rem;
   border-radius: 5px;
   font-family: Consolas, 'Courier New', monospace;
@@ -173,7 +211,7 @@ body {
 }
 
 .btn-secondary {
-  background: #334155;
+  background: var(--btn-secondary);
 }
 
 .btn-danger {
@@ -189,7 +227,7 @@ body {
 
 .input {
   width: 100%;
-  background: #0f172a;
+  background: var(--input-bg);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -232,12 +270,12 @@ body {
 
 .badge-ok {
   background: rgba(16, 185, 129, 0.18);
-  color: #34d399;
+  color: var(--ok-text);
 }
 
 .badge-fail {
   background: rgba(239, 68, 68, 0.18);
-  color: #f87171;
+  color: var(--fail-text);
 }
 
 .file-hint {
@@ -246,4 +284,35 @@ body {
   color: var(--muted);
   border-top: 1px dashed var(--border);
   padding-top: 0.75rem;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.header-acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.btn-tema {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* Ticket 01: pie de página corporativo */
+.footer {
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.footer strong {
+  color: var(--text);
 }
