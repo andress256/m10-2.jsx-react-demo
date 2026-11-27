@@ -4,7 +4,7 @@ Proyecto educativo en **React 18 + Vite** diseñado para explicar paso a paso to
 
 - **Autor:** Andres Fernandez Benito — Desarrollo de Interfaces (2º DAM)
 - **Repositorio:** https://github.com/andress256/m10-2.jsx-react-demo
-- **Aplicación desplegada (Vercel):** _pendiente de despliegue — añadir aquí la URL `https://<proyecto>.vercel.app`_
+- **Vercel:** https://m10-2-jsx-react-demo-five.vercel.app/
 
 ## Mejoras implementadas (sprint de evolución)
 
