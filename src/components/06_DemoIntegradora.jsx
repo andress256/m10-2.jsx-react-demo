@@ -17,6 +17,13 @@ const EXPEDIENTES = [
   { id: 103, nombre: 'Sofía Navarro', nota: 9.5, modulos: ['DI', 'PSP', 'AD', 'PMDM'] }
 ];
 
+// Ticket 07: criterios de ordenación disponibles
+const ORDENACIONES = [
+  { id: 'nota-desc', etiqueta: 'Nota (mayor a menor)', comparar: (a, b) => b.nota - a.nota },
+  { id: 'nota-asc', etiqueta: 'Nota (menor a mayor)', comparar: (a, b) => a.nota - b.nota },
+  { id: 'nombre-asc', etiqueta: 'Nombre (A–Z)', comparar: (a, b) => a.nombre.localeCompare(b.nombre, 'es') }
+];
+
 function TarjetaExpediente({ alumno, seleccionado, onSeleccionar }) {
   const aprobado = alumno.nota >= 5;
 
@@ -57,10 +64,18 @@ function TarjetaExpediente({ alumno, seleccionado, onSeleccionar }) {
 export default function DemoIntegradora() {
   const [soloAprobados, setSoloAprobados] = useState(false);
   const [seleccionado, setSeleccionado] = useState(null);
+  // Ticket 07: buscador por nombre y criterio de ordenación
+  const [busqueda, setBusqueda] = useState('');
+  const [orden, setOrden] = useState('nota-desc');
 
-  const listaFiltrada = soloAprobados
-    ? EXPEDIENTES.filter((a) => a.nota >= 5)
-    : EXPEDIENTES;
+  const termino = busqueda.trim().toLowerCase();
+  const criterio = ORDENACIONES.find((o) => o.id === orden);
+
+  // Filtros combinables (solo aprobados + texto) y ordenación sobre una copia
+  const listaFiltrada = EXPEDIENTES
+    .filter((a) => !soloAprobados || a.nota >= 5)
+    .filter((a) => a.nombre.toLowerCase().includes(termino))
+    .sort(criterio.comparar);
 
   return (
     <>
@@ -85,6 +100,42 @@ export default function DemoIntegradora() {
             </span>
           )}
         </div>
+
+        {/* Ticket 07: buscador y selector de ordenación */}
+        <div className="grid-2" style={{ marginBottom: '1rem' }}>
+          <div>
+            <label htmlFor="buscar-expediente">Buscar alumno por nombre:</label>
+            <input
+              id="buscar-expediente"
+              type="search"
+              className="input"
+              placeholder="Ej.: Lucía"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+            />
+          </div>
+          <div>
+            <label htmlFor="ordenar-expedientes">Ordenar por:</label>
+            <select
+              id="ordenar-expedientes"
+              className="input"
+              value={orden}
+              onChange={(e) => setOrden(e.target.value)}
+            >
+              {ORDENACIONES.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.etiqueta}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {listaFiltrada.length === 0 && (
+          <p className="box box-warn" role="status">
+            No se encontraron expedientes con esos criterios
+          </p>
+        )}
 
         <div className="grid-2">
           {listaFiltrada.map((alumno) => (
