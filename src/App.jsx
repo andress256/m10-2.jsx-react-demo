@@ -46,7 +46,7 @@ export default function App() {
               onClick={() => setModoOscuro((prev) => !prev)}
               aria-pressed={!modoOscuro}
             >
-              {modoOscuro ? '☀️ Modo claro' : '🌙 Modo oscuro'}
+              {modoOscuro ? 'Modo claro' : 'Modo oscuro'}
             </button>
           </div>
         </header>
